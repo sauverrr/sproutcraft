@@ -1,18 +1,819 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SproutCraft</title>
+<title>SproutCraft — Official Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{font-family:sans-serif;background:#16261a;color:#fff;text-align:center;padding:60px 20px}
-h1{font-size:48px}
-a{display:inline-block;background:#2e7d32;color:#fff;padding:16px 32px;border-radius:8px;text-decoration:none;font-weight:bold}
+/* VOICE: epic but calm fantasy — a ranger's field journal of a living, magical world.
+   IDEA: the page behaves like an illuminated bestiary / atlas: plates, chapters, a codex of legends.
+   PICTURE: procedurally painted SVG landscapes (forests, crystal peaks, dragon skies) + firefly particles.
+   COLOUR and TYPE: deep forest greens, emerald glow, parchment text, gold for magic; Cinzel titles, Plus Jakarta Sans body.
+   LAYOUT: full-bleed hero → pillars → filterable bestiary → atlas tabs → cinematic boss codex → gallery → download altar → footer. */
+:root{color-scheme:dark;
+  --deep:#040906;--bg:#060e09;--bg2:#0b1810;--moss:#13281b;--emerald:#34d399;--earth:#3d2c1e;
+  --parch:#eae4d3;--muted:#a9b3a4;--gold:#d4af37;--line:rgba(234,228,211,.12);--card:rgba(19,40,27,.55)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--parch);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Cinzel,Georgia,serif;margin:0;line-height:1.08;text-wrap:balance;letter-spacing:.02em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px);position:relative}
+.kicker{font-size:14px;color:var(--emerald);font-weight:600;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.h2{font-size:clamp(32px,4.6vw,52px);margin-bottom:16px}
+.lead{color:var(--muted);max-width:62ch;font-size:17px}
+.gold{color:var(--gold)}
+svg.art{display:block;width:100%;height:100%}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+main,footer{position:relative;z-index:2}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,border-color .3s,backdrop-filter .3s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(6,14,9,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Cinzel,serif;font-weight:900;font-size:21px;letter-spacing:.04em}
+.logo .mark{width:36px;height:36px;flex:none}
+.logo b{color:var(--emerald);font-weight:900}
+.links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.links a{display:block;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:500;font-size:15px;color:var(--muted);transition:color .2s,background .2s}
+.links a:hover,.links a.on{color:var(--parch);background:rgba(52,211,153,.1)}
+.navcta{display:inline-flex}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:44px;align-items:center;justify-content:center}
+@media(max-width:900px){
+  .links,.navcta{display:none}.burger{display:inline-flex}
+  .nav.open .links{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(4,9,6,.97);padding:12px max(5vw,16px) 20px;border-bottom:1px solid var(--line)}
+  .nav.open .links a{padding:14px;font-size:17px}
+  .nav.open{background:rgba(4,9,6,.97)}
+}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:12px;font-weight:700;font-size:15px;letter-spacing:.06em;text-decoration:none;border:1px solid transparent;transition:transform .2s,box-shadow .25s,background .2s}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:linear-gradient(180deg,#43e0a6,#1fae78);color:#032015;box-shadow:0 0 0 1px rgba(52,211,153,.4),0 10px 30px -8px rgba(52,211,153,.6)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(52,211,153,.6),0 16px 40px -8px rgba(52,211,153,.8)}
+.btn.ghost{background:rgba(234,228,211,.06);border-color:rgba(234,228,211,.25);backdrop-filter:blur(6px)}
+.btn.ghost:hover{background:rgba(234,228,211,.12);transform:translateY(-2px)}
+.btn.goldb{background:linear-gradient(180deg,#e9c95a,#b8921f);color:#1d1503;box-shadow:0 0 0 1px rgba(212,175,55,.5),0 14px 40px -10px rgba(212,175,55,.7)}
+.btn.goldb:hover{transform:translateY(-2px)}
+.btn.sm{min-height:44px;padding:0 18px;font-size:14px}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero .bg{position:absolute;inset:0;z-index:-2}
+.hero .bg svg{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,9,6,.85) 0%,rgba(4,9,6,.45) 45%,rgba(4,9,6,0) 75%),linear-gradient(180deg,rgba(4,9,6,.5) 0%,rgba(4,9,6,0) 25%,rgba(6,14,9,.4) 70%,var(--bg) 100%)}
+@media(max-width:700px){.hero::after{background:linear-gradient(180deg,rgba(4,9,6,.5) 0%,rgba(4,9,6,.2) 30%,rgba(6,14,9,.85) 70%,var(--bg) 100%)}}
+.hero .copy{padding:0 max(5vw,16px) clamp(64px,11vh,120px);max-width:1340px;margin:0 auto;width:100%}
+.hero h1{font-size:clamp(40px,7.2vw,92px);font-weight:900;max-width:14ch;text-shadow:0 4px 40px rgba(0,0,0,.6)}
+.hero h1 span{display:block;background:linear-gradient(90deg,#eae4d3,#9ff5c9 60%,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(16px,1.6vw,19px);max-width:56ch;color:#d6dccf;margin:22px 0 32px;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:34px;font-size:14px;color:var(--muted)}
+.hero .meta span{display:inline-flex;gap:8px;align-items:center}
+.hero .meta svg{width:16px;height:16px;color:var(--emerald)}
+.scrollcue{position:absolute;bottom:22px;left:50%;translate:-50% 0;color:var(--muted);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ABOUT */
+.about{background:radial-gradient(1000px 500px at 80% 0%,rgba(52,211,153,.08),transparent 60%),var(--bg)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:48px}
+.pillar{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.pillar:hover{transform:translateY(-6px);border-color:rgba(52,211,153,.35);box-shadow:0 30px 60px -30px rgba(52,211,153,.35)}
+.pillar .pic{aspect-ratio:16/10;position:relative}.pillar .pic>img{transition:transform .6s}.pillar:hover .pic>img{transform:scale(1.05)}
+.pillar .body{padding:22px 24px 26px}
+.pillar h3{font-size:22px;margin-bottom:8px}
+.pillar p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:28px}
+.stats div{background:var(--bg2);padding:20px 22px}
+.stats b{display:block;font-family:Cinzel,serif;font-size:clamp(26px,3vw,36px);color:var(--parch)}
+.stats span{color:var(--muted);font-size:14px}
+@media(max-width:860px){.pillars{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* TOOLBAR / FILTERS */
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:36px 0 28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(234,228,211,.04);font-weight:600;font-size:14px;color:var(--muted);transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+.chip:hover{color:var(--parch);border-color:rgba(234,228,211,.3)}
+.chip.on{background:var(--emerald);color:#032015;border-color:var(--emerald)}
+.chip .n{font-size:12px;opacity:.7}
+.search{position:relative;flex:0 1 300px}
+.search input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(4,9,6,.6);color:var(--parch);font:16px "Plus Jakarta Sans",sans-serif;padding:0 14px 0 42px}
+.search input:focus{outline:none;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(52,211,153,.2)}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:10px}
+.note svg{width:15px;height:15px;color:var(--gold);flex:none}
+
+/* CREATURES */
+.creatures{background:linear-gradient(180deg,var(--bg),var(--bg2))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .35s,border-color .35s,box-shadow .35s;animation:pop .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.card:hover{transform:translateY(-6px);border-color:var(--acc,rgba(52,211,153,.4));box-shadow:0 26px 50px -26px var(--acc,rgba(52,211,153,.5))}
+.card .pic{aspect-ratio:4/3;position:relative;overflow:hidden}
+.card .pic>svg,.card .pic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .pic>svg,.card:hover .pic>img{transform:scale(1.05)}
+.card .emb{position:absolute;left:50%;top:52%;translate:-50% -50%;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(4,9,6,.55),rgba(4,9,6,.2));border:1px solid rgba(234,228,211,.25);box-shadow:0 0 40px var(--acc);color:var(--parch);backdrop-filter:blur(3px)}
+.card .emb svg{width:42px;height:42px}
+.badge{position:absolute;top:14px;left:14px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(4,9,6,.7);border:1px solid var(--acc);color:var(--parch);backdrop-filter:blur(6px)}
+.card .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:22px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.facts span{display:inline-flex;gap:6px;align-items:center}
+.facts svg{width:15px;height:15px;color:var(--acc)}
+.rar{display:inline-flex;gap:3px}
+.rar i{width:8px;height:8px;border-radius:2px;background:rgba(234,228,211,.18);transform:rotate(45deg)}
+.rar i.f{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.empty{padding:60px 20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:20px;grid-column:1/-1}
+
+/* BIOMES */
+.biomes{background:var(--bg2)}
+.atlas{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;margin-top:40px}
+.btabs{display:flex;flex-direction:column;gap:8px}
+.btab{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(4,9,6,.4);transition:all .25s}
+.btab .sw{width:34px;height:34px;border-radius:10px;flex:none;border:1px solid rgba(255,255,255,.15)}
+.btab b{display:block;font-family:Cinzel,serif;font-size:15px}
+.btab small{color:var(--muted);font-size:12px}
+.btab:hover{border-color:rgba(234,228,211,.3)}
+.btab.on{border-color:var(--emerald);background:rgba(52,211,153,.1);box-shadow:inset 3px 0 0 var(--emerald)}
+.pano{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);min-height:520px;display:flex;align-items:flex-end}
+.pano .scene{position:absolute;inset:0;transition:opacity .6s}
+.pano .scene svg{width:100%;height:100%}
+.pano .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(4,9,6,.92) 100%)}
+.pano .info{position:relative;padding:clamp(22px,3vw,40px);width:100%;animation:pop .6s both}
+.pano h3{font-size:clamp(30px,4vw,48px);margin-bottom:10px}
+.pano p{color:#cfd6c8;max-width:60ch;margin:0 0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(234,228,211,.08);border:1px solid var(--line);font-size:13px;font-weight:600}
+.tag svg{width:14px;height:14px;color:var(--emerald)}
+.climate{display:flex;flex-wrap:wrap;gap:22px;margin-bottom:16px;font-size:14px;color:var(--muted)}
+.climate span{display:inline-flex;gap:6px;align-items:center}
+.climate svg{width:16px;height:16px;color:var(--gold)}
+@media(max-width:900px){.atlas{grid-template-columns:minmax(0,1fr)}.btabs{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.btab{flex:none;scroll-snap-align:start}.pano{min-height:460px}}
+
+/* BOSSES */
+.bosses{background:var(--deep);overflow:hidden;--acc:#d4af37}
+.bosses .glow{position:absolute;inset:0;background:radial-gradient(900px 600px at 70% 40%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 65%);transition:background .8s;pointer-events:none}
+.bosses .h2{font-size:clamp(40px,6vw,72px);font-weight:900}
+.bsel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:36px 0 26px}
+.bbtn{min-height:64px;border-radius:14px;border:1px solid var(--line);background:rgba(234,228,211,.03);padding:10px 16px;text-align:left;transition:all .25s;position:relative;overflow:hidden}
+.bbtn b{display:block;font-family:Cinzel,serif;font-size:16px}
+.bbtn small{color:var(--muted);font-size:12px}
+.bbtn:hover{border-color:rgba(234,228,211,.3)}
+.bbtn.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);box-shadow:0 0 30px -10px var(--c)}
+.bossview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.bossart{position:relative;border-radius:24px;overflow:hidden;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);min-height:480px;box-shadow:0 40px 100px -40px var(--acc)}
+.bossart svg{position:absolute;inset:0;width:100%;height:100%}
+.bossart .ep{position:absolute;left:22px;bottom:20px;right:22px;font-family:Cinzel,serif;font-size:14px;color:var(--acc);letter-spacing:.1em}
+.bossinfo{display:flex;flex-direction:column;gap:18px;animation:pop .6s both}
+.bossinfo h3{font-size:clamp(34px,4.4vw,54px);font-weight:900}
+.bossinfo .lore{color:#cfd6c8;margin:0;font-style:italic;border-left:2px solid var(--acc);padding-left:16px}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bstats div{background:rgba(234,228,211,.04);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bstats small{display:block;color:var(--muted);font-size:12px}
+.bstats b{font-size:15px}
+.skulls{display:flex;gap:4px;margin-top:4px}
+.skulls svg{width:16px;height:16px;color:rgba(234,228,211,.2)}
+.skulls svg.f{color:var(--acc);filter:drop-shadow(0 0 4px var(--acc))}
+.abil{display:grid;gap:10px}
+.abil div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 12%,transparent),transparent);border:1px solid var(--line)}
+.abil svg{width:20px;height:20px;color:var(--acc);flex:none;margin-top:2px}
+.abil b{display:block;font-size:15px}
+.abil span{color:var(--muted);font-size:14px}
+.power{font-size:14px;color:var(--muted)}
+.power b{color:var(--acc)}
+.bar{height:8px;border-radius:99px;background:rgba(234,228,211,.08);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 60%,#000),var(--acc));border-radius:99px;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+@media(max-width:960px){.bossview{grid-template-columns:minmax(0,1fr)}.bossart{min-height:340px}.bsel{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.bstats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* GALLERY */
+.gallery{background:linear-gradient(180deg,var(--deep),var(--bg))}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));grid-auto-rows:200px;gap:16px}
+.gitem{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);padding:0;background:none;text-align:left;animation:pop .5s both}
+.gitem.wide{grid-column:span 2}
+.gitem.tall{grid-row:span 2}
+@media(max-width:600px){.gitem.wide{grid-column:auto}}
+.gitem>svg,.gitem>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.gitem:hover>svg,.gitem:hover>img{transform:scale(1.06)}
+.gitem .cap{position:absolute;inset:auto 0 0 0;padding:40px 16px 14px;background:linear-gradient(180deg,transparent,rgba(4,9,6,.92))}
+.gitem .cap b{display:block;font-family:Cinzel,serif;font-size:16px}
+.gitem .cap small{color:var(--muted);font-size:12px}
+.gitem .typ{position:absolute;top:12px;left:12px;padding:4px 10px;border-radius:99px;background:rgba(4,9,6,.7);font-size:12px;font-weight:600;border:1px solid var(--line)}
+
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,5,3,.88);backdrop-filter:blur(8px)}
+.modal.open{display:flex;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.mbox{width:min(1100px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px;animation:pop .35s both}
+.mmedia{position:relative;aspect-ratio:16/9;background:#000}
+.mmedia>*{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.mtext{padding:20px 24px 24px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.mtext h3{font-size:24px;margin-bottom:6px}
+.mtext p{margin:0;color:var(--muted)}
+.mnav{display:flex;gap:8px}
+.icob{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(234,228,211,.05);display:inline-flex;align-items:center;justify-content:center}
+.icob:hover{background:rgba(234,228,211,.12)}
+.icob svg{width:20px;height:20px}
+.mclose{position:absolute;top:14px;right:14px;z-index:3;background:rgba(4,9,6,.7)}
+
+/* DOWNLOAD */
+.download{background:radial-gradient(900px 500px at 50% 0%,rgba(212,175,55,.12),transparent 60%),linear-gradient(180deg,var(--bg),var(--deep))}
+.dhead{text-align:center;max-width:760px;margin:0 auto}
+.dhead .h2{font-size:clamp(36px,5.4vw,64px);font-weight:900}
+.dhead .lead{margin:0 auto}
+.altar{margin:44px auto 0;max-width:1000px;border-radius:24px;border:1px solid rgba(212,175,55,.35);background:linear-gradient(180deg,rgba(19,40,27,.8),rgba(11,24,16,.9));box-shadow:0 40px 120px -50px rgba(212,175,55,.5);overflow:hidden}
+.altar .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:clamp(22px,3vw,36px);border-bottom:1px solid var(--line)}
+.altar .ver{font-family:Cinzel,serif;font-size:clamp(26px,3.4vw,40px);font-weight:700}
+.altar .ver small{font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;color:var(--emerald);font-weight:600;margin-left:10px;padding:4px 10px;border:1px solid rgba(52,211,153,.4);border-radius:99px;vertical-align:middle}
+.loaders{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dlbtn{flex-direction:column;gap:2px;min-height:68px;padding:0 34px;font-size:17px}
+.dlbtn small{font-size:12px;font-weight:600;letter-spacing:0;opacity:.75}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line)}
+.specs div{background:var(--bg2);padding:18px 22px}
+.specs small{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+.specs small svg{width:14px;height:14px;color:var(--gold)}
+.specs b{font-size:17px}
+.dcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
+.dcols>div{background:rgba(11,24,16,.95);padding:clamp(20px,3vw,32px)}
+.dcols h4{font-size:19px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.dcols h4 svg{width:20px;height:20px;color:var(--emerald)}
+.clog{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.clog li{display:flex;gap:10px;font-size:15px;color:#cfd6c8}
+.clog .t{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;height:fit-content;margin-top:2px;min-width:52px;text-align:center}
+.t.new{background:rgba(52,211,153,.15);color:var(--emerald)}.t.fix{background:rgba(212,175,55,.15);color:var(--gold)}.t.change{background:rgba(120,170,255,.15);color:#9cc0ff}
+.req{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.req li{display:flex;gap:12px;font-size:15px;color:#cfd6c8;counter-increment:s}
+.req li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(212,175,55,.15);color:var(--gold);font-weight:700;font-size:13px}
+details.prev{border-top:1px solid var(--line)}
+details.prev summary{list-style:none;cursor:pointer;padding:20px clamp(20px,3vw,32px);display:flex;justify-content:space-between;align-items:center;font-weight:700;min-height:44px}
+details.prev summary::-webkit-details-marker{display:none}
+details.prev summary svg{transition:transform .3s;width:20px;height:20px}
+details.prev[open] summary svg{transform:rotate(180deg)}
+.vtable{width:100%;border-collapse:collapse;font-size:15px}
+.vtable th,.vtable td{padding:12px clamp(14px,3vw,32px);text-align:left;border-top:1px solid var(--line)}
+.vtable th{color:var(--muted);font-weight:600;font-size:13px}
+.vtable td:last-child,.vtable th:last-child{text-align:right}
+.vtable a{color:var(--emerald);font-weight:600;text-decoration:none;white-space:nowrap}
+@media(max-width:800px){.altar .top{grid-template-columns:minmax(0,1fr)}.specs{grid-template-columns:repeat(2,minmax(0,1fr))}.dcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 20px 3px 8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-7.5em;color:var(--muted);font-size:13px}}
+
+/* TOAST */
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 140%;z-index:120;background:var(--moss);border:1px solid var(--gold);color:var(--parch);padding:14px 20px;border-radius:14px;max-width:min(92vw,520px);font-size:15px;box-shadow:0 20px 50px -20px #000;transition:translate .4s cubic-bezier(.2,.7,.2,1);display:flex;gap:10px;align-items:center}
+.toast.show{translate:-50% 0}
+.toast svg{width:20px;height:20px;color:var(--gold);flex:none}
+
+/* FOOTER */
+footer{background:var(--deep);border-top:1px solid var(--line);padding:56px max(5vw,16px) 28px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:36px}
+footer p{color:var(--muted);max-width:44ch;font-size:15px}
+footer h4{font-size:15px;margin-bottom:14px;color:var(--gold)}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+footer ul a{color:var(--muted);text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:36px}
+footer ul a:hover{color:var(--emerald)}
+footer ul svg{width:17px;height:17px}
+.social{display:flex;gap:10px;margin-top:18px}
+.fbot{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--muted);font-size:13px}
+@media(max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fgrid>div:first-child{grid-column:1/-1}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<h1>🌱 SproutCraft</h1>
-<p>Mi mod de Minecraft.</p>
-<a href="https://github.com/sauverrr/sproutcraft/releases/latest">Descargar mod</a>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header class="nav" id="nav">
+  <div class="in">
+    <a href="#home" class="logo" aria-label="SproutCraft home">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ff2bf"/><stop offset="1" stop-color="#1a9e6c"/></linearGradient></defs><rect x="3" y="3" width="34" height="34" rx="9" fill="#0b1810" stroke="#d4af37" stroke-opacity=".6"/><path d="M20 32V19" stroke="#eae4d3" stroke-width="2.4" stroke-linecap="round"/><path d="M20 21c0-6-4-10-10-10 0 6 4 10 10 10z" fill="url(#lg)"/><path d="M20 18c0-5 3.5-8.5 9-8.5 0 5-3.5 8.5-9 8.5z" fill="url(#lg)" opacity=".85"/><circle cx="29" cy="9.5" r="1.6" fill="#d4af37"/></svg>
+      <span>Sprout<b>Craft</b></span>
+    </a>
+    <ul class="links" id="links"></ul>
+    <a href="#download" class="btn pri sm navcta"><i data-lucide="download"></i>Download</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="bg" id="heroArt"></div>
+    <div class="copy">
+      <div class="kicker"><i data-lucide="sparkles" style="width:16px"></i><span id="heroKicker"></span></div>
+      <h1>Discover a world <span>beyond nature</span></h1>
+      <p>Explore new biomes, encounter extraordinary creatures and face legendary dragons in an adventure that transforms your Minecraft world.</p>
+      <div class="ctas">
+        <a href="#about" class="btn pri"><i data-lucide="compass"></i>EXPLORE THE WORLD</a>
+        <a href="#download" class="btn ghost"><i data-lucide="download"></i>DOWNLOAD MOD</a>
+      </div>
+      <div class="meta" id="heroMeta"></div>
+    </div>
+    <a href="#about" class="scrollcue" aria-label="Scroll down"><i data-lucide="chevrons-down"></i></a>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="band about" id="about">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i data-lucide="leaf" style="width:16px"></i>About SproutCraft</div>
+        <h2 class="h2">A new world to discover</h2>
+        <p class="lead">SproutCraft turns every expedition into a discovery. Forests breathe, rivers hide ancient things and the sky is no longer empty. New animals roam living ecosystems, magical creatures guard forgotten places, and at the edge of the map, dragons wait for those brave enough to challenge them.</p>
+      </div>
+      <div class="pillars" id="pillars"></div>
+      <div class="stats rv" id="stats"></div>
+    </div>
+  </section>
+
+  <!-- CREATURES -->
+  <section class="band creatures" id="creatures">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i data-lucide="paw-print" style="width:16px"></i>Bestiary</div>
+        <h2 class="h2">Creatures of the wild</h2>
+        <p class="lead">From gentle grazers to things that hunt in the dark, every creature has its own habitat, behaviour and rarity.</p>
+        <p class="note"><i data-lucide="pencil"></i>Concept examples — edit the <code>creatures</code> list in the config to replace them with the mod's real creatures.</p>
+      </div>
+      <div class="toolbar">
+        <div class="chips" id="cFilters" role="tablist" aria-label="Filter creatures"></div>
+        <label class="search"><i data-lucide="search"></i><input id="cSearch" type="search" placeholder="Search creatures or habitats…" aria-label="Search creatures"></label>
+      </div>
+      <div class="grid" id="cGrid"></div>
+    </div>
+  </section>
+
+  <!-- BIOMES -->
+  <section class="band biomes" id="biomes">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i data-lucide="map" style="width:16px"></i>Atlas</div>
+        <h2 class="h2">Living biomes</h2>
+        <p class="lead">Each biome is its own ecosystem with unique terrain, flora, weather and inhabitants. Choose a region to explore it.</p>
+        <p class="note"><i data-lucide="pencil"></i>Editable examples — change them in the <code>biomes</code> list.</p>
+      </div>
+      <div class="atlas">
+        <div class="btabs" id="bTabs" role="tablist" aria-label="Biomes"></div>
+        <div class="pano" id="bPano"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOSSES -->
+  <section class="band bosses" id="bosses">
+    <div class="glow" id="bGlow"></div>
+    <div class="wrap" style="position:relative">
+      <div class="rv">
+        <div class="kicker" style="color:var(--gold)"><i data-lucide="flame" style="width:16px"></i>Boss codex</div>
+        <h2 class="h2">Legends awaken</h2>
+        <p class="lead">Ancient powers sleep beneath mountains, ice and ash. Wake them at your own risk.</p>
+      </div>
+      <div class="bsel" id="bossSel" role="tablist" aria-label="Bosses"></div>
+      <div class="bossview" id="bossView"></div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="band gallery" id="gallery">
+    <div class="wrap">
+      <div class="rv">
+        <div class="kicker"><i data-lucide="images" style="width:16px"></i>Gallery</div>
+        <h2 class="h2">Glimpses of the wild</h2>
+        <p class="lead">Screenshots of creatures, biomes and legends. Click any image to see it full size.</p>
+      </div>
+      <div class="toolbar"><div class="chips" id="gFilters" role="tablist" aria-label="Filter gallery"></div></div>
+      <div class="ggrid" id="gGrid"></div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="band download" id="download">
+    <div class="wrap">
+      <div class="dhead rv">
+        <div class="kicker" style="justify-content:center;color:var(--gold)"><i data-lucide="sprout" style="width:16px"></i>Download</div>
+        <h2 class="h2">Begin your adventure</h2>
+        <p class="lead">Your next adventure is waiting. Download SproutCraft and discover what lies beyond.</p>
+      </div>
+      <div class="altar rv" id="altar"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a href="#home" class="logo"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" fill="#0b1810" stroke="#d4af37" stroke-opacity=".6"/><path d="M20 32V19" stroke="#eae4d3" stroke-width="2.4" stroke-linecap="round"/><path d="M20 21c0-6-4-10-10-10 0 6 4 10 10 10z" fill="#34d399"/><path d="M20 18c0-5 3.5-8.5 9-8.5 0 5-3.5 8.5-9 8.5z" fill="#34d399" opacity=".8"/></svg><span>Sprout<b>Craft</b></span></a>
+        <p id="fDesc"></p>
+        <div class="social" id="social"></div>
+      </div>
+      <div><h4>Explore</h4><ul id="fNav"></ul></div>
+      <div><h4>Community</h4><ul id="fCom"></ul></div>
+    </div>
+    <div class="fbot"><span id="copy"></span><span id="credits"></span></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox" style="position:relative">
+    <button class="icob mclose" id="mClose" aria-label="Close"><i data-lucide="x"></i></button>
+    <div class="mmedia" id="mMedia"></div>
+    <div class="mtext">
+      <div><h3 id="mTitle"></h3><p id="mDesc"></p></div>
+      <div class="mnav"><button class="icob" id="mPrev" aria-label="Previous"><i data-lucide="chevron-left"></i></button><button class="icob" id="mNext" aria-label="Next"><i data-lucide="chevron-right"></i></button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i data-lucide="info"></i><span id="toastT"></span></div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+/* ==========================================================================
+   ⚙️  CONFIGURACIÓN EDITABLE — cambia aquí todos los textos, enlaces y datos.
+   - image: deja "" para usar el arte generado, o pega una URL / ruta (ej. "img/deer.png").
+   - icon: nombre de un icono de https://lucide.dev/icons
+   ========================================================================== */
+const siteConfig = {
+  name: "SproutCraft",
+  heroImage: "img/dragon-valley.jpg", // imagen de portada ("" = arte generado)
+  tagline: "A Minecraft mod of nature, magic and dragons",
+  description: "SproutCraft is a Minecraft mod about living nature, mythical creatures and legendary dragons. Explore, discover and survive.",
+  nav: [["Home","home"],["Creatures","creatures"],["Biomes","biomes"],["Bosses","bosses"],["Gallery","gallery"],["Download","download"]],
+  social: { // 🔗 Pega tus enlaces reales aquí
+    discord: "https://discord.gg/your-invite",
+    youtube: "https://youtube.com/@your-channel",
+    github:  "https://github.com/your-user/sproutcraft"
+  },
+  copyright: "© 2026 SproutCraft. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.",
+  credits: "Mod & website by the SproutCraft team"
+};
+
+const download = {
+  // ⬇️ PEGA AQUÍ EL ENLACE REAL DE TU ARCHIVO .JAR (vacío = botón muestra aviso)
+  jarUrl: "",
+  fileName: "sproutcraft-1.0.0.jar",
+  modVersion: "1.0.0",
+  channel: "Release",
+  mcVersion: "1.21.1",
+  loaders: ["Fabric","Forge","NeoForge"],
+  fileSize: "24.6 MB",
+  updated: "2026-11-30",
+  changelog: [
+    ["new","Six new biomes, including the Aurora Glade, Stormpeak Summit and Ashen Citadel."],
+    ["new","Four legendary bosses with multi-phase fights."],
+    ["new","Firefly, spore and crystal particle effects."],
+    ["change","Rebalanced creature spawn rates in temperate biomes."],
+    ["fix","Fixed Mossback Turtles sinking in shallow water."]
+  ],
+  requirements: [
+    "Minecraft Java Edition 1.21.1",
+    "Fabric Loader + Fabric API, Forge or NeoForge (latest for your version)",
+    "At least 4 GB of RAM allocated to Minecraft (6 GB recommended)",
+    "Put the .jar in your .minecraft/mods folder and launch with your loader profile"
+  ],
+  previous: [ // url: "" = sin enlace todavía
+    {version:"0.9.2-beta", mc:"1.21.1", date:"2026-10-12", url:""},
+    {version:"0.9.0-beta", mc:"1.21",   date:"2026-09-03", url:""},
+    {version:"0.8.0-alpha",mc:"1.20.4", date:"2026-07-18", url:""}
+  ]
+};
+
+const pillars = [
+  {title:"Living Ecosystems", icon:"trees", scene:"forest", seed:11, image:"img/forest-night.jpg", text:"Forests grow, herds migrate and food chains react to the player. Every biome feels alive."},
+  {title:"Mythical Creatures", icon:"gem", scene:"crystal", seed:23, image:"img/crystal-highlands.jpg", text:"Crystal foxes, walking ents and serpents of the sky. Some are friends; most are not."},
+  {title:"Legendary Encounters", icon:"flame", scene:"waste", seed:37, dragons:2, image:"img/dragon-shrine.jpg", text:"Track ancient dragons to their lairs and survive multi-phase boss battles."}
+];
+
+const creatures = [ // type: Animal | Hostile | Neutral | Magical — rarity: 1 a 5
+  {name:"Forest Deer", type:"Animal", rarity:1, habitat:"Whispering Forest", icon:"leaf", scene:"forest", seed:3, image:"img/forest-night.jpg", pos:"68% 60%",
+   desc:"Gentle grazers that flee at the first snapped twig. Their antlers bloom with moss in spring."},
+  {name:"Mossback Turtle", type:"Neutral", rarity:2, habitat:"Aurora Glade", icon:"shell", scene:"swamp", seed:5, image:"img/mossback-turtle.jpg", pos:"45% 45%",
+   desc:"Slow giants carrying tiny gardens on their shells. Harvest them carefully, or they bite."},
+  {name:"Crystal Fox", type:"Magical", rarity:4, habitat:"Aurora Glade", icon:"gem", scene:"crystal", seed:7, image:"img/crystal-fox.jpg", pos:"50% 45%",
+   desc:"A fox whose fur refracts moonlight. It blinks short distances and leaves glowing shards behind."},
+  {name:"Ancient Ent", type:"Neutral", rarity:4, habitat:"Whispering Forest", icon:"tree-deciduous", scene:"valley", seed:9, image:"img/ancient-ent.jpg", pos:"50% 35%",
+   desc:"Centuries-old tree guardians. Peaceful unless their grove is cut down."},
+  {name:"Shadow Wolf", type:"Hostile", rarity:3, habitat:"Moonlit Thicket", icon:"moon", scene:"night", seed:13, image:"img/shadow-wolf.jpg", pos:"45% 55%",
+   desc:"Pack hunters that only appear at night, dissolving into smoke when struck."},
+  {name:"Sky Serpent", type:"Magical", rarity:5, habitat:"Stormpeak Summit", icon:"wind", scene:"frozen", seed:17, image:"img/stormpeak-summit.jpg", pos:"35% 45%",
+   desc:"A long, winged serpent that rides storm currents high above the clouds."}
+];
+
+const biomes = [ // image: ruta de la imagen — pos: encuadre ("50% 50%")
+  {name:"Whispering Forest", scene:"forest", seed:41, image:"img/whispering-forest.jpg", temp:"Mild", danger:"Low", rarity:"Common",
+   desc:"Colossal ancient trees grow over the ruins of a forgotten kingdom. Glowing spores drift through the mist, and the wind between the stones sounds almost like voices.",
+   creatures:["Forest Deer","Ancient Ent","Ancient Forest Guardian"]},
+  {name:"Aurora Glade", scene:"crystal", seed:43, image:"img/aurora-glade.jpg", temp:"Cool", danger:"Low", rarity:"Rare",
+   desc:"A luminous forest beneath the northern lights. Bioluminescent willows, glowing mushrooms and floating islands surround crystal-clear streams.",
+   creatures:["Crystal Fox","Mossback Turtle"]},
+  {name:"Moonlit Thicket", scene:"night", seed:47, image:"img/moonlit-thicket.jpg", temp:"Cold", danger:"High", rarity:"Uncommon",
+   desc:"A dense, twisted forest where moonlight barely reaches the ground. Packs of glowing wolves patrol the old paths after dark.",
+   creatures:["Shadow Wolf"]},
+  {name:"Dragon's Hollow", scene:"forest", seed:53, image:"img/dragons-hollow.jpg", pos:"50% 35%", temp:"Humid", danger:"Extreme", rarity:"Very rare",
+   desc:"A sunken valley overgrown with moss where an ancient rune-marked dragon rests. Spectral wolves guard its lair, and few who enter come back.",
+   creatures:["Elder Dragon","Shadow Wolf"]},
+  {name:"Stormpeak Summit", scene:"frozen", seed:59, image:"img/stormpeak-summit.jpg", temp:"Freezing", danger:"Extreme", rarity:"Very rare",
+   desc:"Snow-covered peaks above an endless sea of storm clouds. Lightning never stops here, and ice-scaled wyrms ride the thunder.",
+   creatures:["Frost Wyrm","Sky Serpent"]},
+  {name:"Ashen Citadel", scene:"waste", seed:61, image:"img/ashen-citadel.jpg", temp:"Scorching", danger:"Extreme", rarity:"Very rare",
+   desc:"A volcanic canyon of molten lava rivers and crimson rock. In its heart stands a black fortress built by the followers of the Infernal Dragon.",
+   creatures:["Infernal Dragon"]}
+];
+
+const bosses = [
+  {name:"Elder Dragon", epithet:"The First Flame of the World", color:"#d4af37", scene:"gold", seed:71, image:"img/dragons-hollow.jpg", pos:"45% 30%",
+   biome:"Dragon's Hollow", difficulty:5, health:"1,200 HP", power:96,
+   lore:"Older than the first tree, the Elder Dragon slept beneath the wasteland while the world grew above it. Its golden scales are said to hold the memory of every forest it has burned.",
+   powerDesc:"Ancient fire and gravity magic that reshapes the battlefield.",
+   abilities:[["Sunfire Breath","A sweeping golden beam that ignites the ground for several seconds."],["Ancient Roar","Stuns nearby players and summons ember wisps."],["Meteor Fall","In its final phase, calls burning rocks from the sky."]]},
+  {name:"Infernal Dragon", epithet:"Herald of Ash", color:"#e2553a", scene:"waste", seed:73, image:"img/ashen-citadel.jpg",
+   biome:"Ashen Citadel", difficulty:4, health:"900 HP", power:84,
+   lore:"Born from a volcano's heart, it hunts anything that disturbs the ash plains. It leaves rivers of molten stone wherever it lands.",
+   powerDesc:"Aggressive, fast fire attacks and area denial.",
+   abilities:[["Magma Trail","Leaves pools of lava as it dives."],["Ash Storm","Blinds players and reduces visibility."],["Infernal Charge","A burning dash that knocks players back."]]},
+  {name:"Frost Wyrm", epithet:"Sovereign of the Silent Ice", color:"#7cc8ff", scene:"frozen", seed:79, image:"img/stormpeak-summit.jpg",
+   biome:"Stormpeak Summit", difficulty:4, health:"950 HP", power:80,
+   lore:"A serpentine dragon that coils around the frozen temples. Those who hear its song are found later, frozen mid-step.",
+   powerDesc:"Control and slow: freezes terrain and players.",
+   abilities:[["Glacial Breath","Freezes players solid for two seconds."],["Ice Spires","Spikes erupt from the ground in a line."],["Blizzard Veil","Becomes invisible inside a snowstorm."]]},
+  {name:"Ancient Forest Guardian", epithet:"Heart of the Old Wood", color:"#34d399", scene:"forest", seed:83, image:"img/whispering-forest.jpg",
+   biome:"Whispering Forest", difficulty:3, health:"750 HP", power:70,
+   lore:"When the forest is threatened, the oldest roots rise to form its guardian. It is not evil — only patient, and very, very angry.",
+   powerDesc:"Nature magic, summons and regeneration.",
+   abilities:[["Root Snare","Roots grab and hold players in place."],["Spore Bloom","Releases poison spores in a wide area."],["Regrowth","Heals by absorbing nearby saplings — burn them first."]]}
+];
+
+const gallery = [ // type: screenshot | creature | biome
+  {title:"Dragon over the valley", desc:"A dragon crosses the sunset above the forest.", type:"screenshot", scene:"forest", seed:101, image:"img/dragon-valley.jpg", size:"wide"},
+  {title:"The Dragon Shrine", desc:"An ancient stone dragon guards forgotten ruins.", type:"screenshot", scene:"gold", seed:139, image:"img/dragon-shrine.jpg", size:"wide"},
+  {title:"Crystal Fox & Forest Deer", desc:"Two of the forest's inhabitants meet at dusk.", type:"creature", scene:"crystal", seed:107, image:"img/forest-night.jpg"},
+  {title:"Amethyst Falls", desc:"Crystal spires and waterfalls under golden light.", type:"screenshot", scene:"crystal", seed:109, image:"img/crystal-highlands.jpg", size:"wide"},
+  {title:"Stormpeak Summit", desc:"A wyrm rides the lightning above the clouds.", type:"biome", scene:"frozen", seed:127, image:"img/stormpeak-summit.jpg", size:"wide"},
+  {title:"Ashen Citadel", desc:"The black fortress in a sea of lava.", type:"biome", scene:"waste", seed:151, image:"img/ashen-citadel.jpg"},
+  {title:"Dragon's Hollow", desc:"The rune-marked dragon and its spectral wolves.", type:"creature", scene:"forest", seed:157, image:"img/dragons-hollow.jpg", size:"wide"},
+  {title:"Aurora Glade", desc:"Glowing willows under the northern lights.", type:"biome", scene:"crystal", seed:131, image:"img/aurora-glade.jpg", size:"wide"},
+  {title:"Moonlit Thicket", desc:"A wolf pack stalks the old forest path.", type:"creature", scene:"night", seed:163, image:"img/moonlit-thicket.jpg"},
+  {title:"Whispering Forest ruins", desc:"Ancient trees over a forgotten kingdom.", type:"screenshot", scene:"forest", seed:167, image:"img/whispering-forest.jpg"},
+  {title:"Crystal Fox", desc:"A crystal fox under the aurora on a frozen lake.", type:"creature", scene:"crystal", seed:181, image:"img/crystal-fox.jpg"},
+  {title:"Ancient Ent", desc:"A centuries-old guardian rises from the forest at sunset.", type:"creature", scene:"valley", seed:179, image:"img/ancient-ent.jpg", size:"tall"},
+  {title:"Mossback Turtle", desc:"A gentle giant carrying a flower garden under the aurora.", type:"creature", scene:"swamp", seed:171, image:"img/mossback-turtle.jpg", size:"wide"},
+  {title:"Shadow Wolf encounter", desc:"Glowing eyes in the dark forest — the pack is never far.", type:"creature", scene:"night", seed:173, image:"img/shadow-wolf.jpg"},
+  {title:"Shadow Wolf pack", desc:"They only hunt after dark, led by a crystal-winged alpha.", type:"creature", scene:"night", seed:137, image:"img/shadow-wolves.jpg", size:"wide"}
+];
+/* ======================= FIN DE LA CONFIGURACIÓN ======================= */
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ico = (n, extra="") => `<i data-lucide="${esc(n)}" ${extra}></i>`;
+const icons = () => { try { window.lucide && lucide.createIcons(); } catch(e){} };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Procedural landscape painter ---------- */
+const PAL = {
+  forest:{sky:["#06130c","#245c40"],glow:"#9ff5c9",l:["#1b4a33","#123524","#0a2116","#05120b"]},
+  crystal:{sky:["#0a1028","#3d5f9a"],glow:"#c8e6ff",l:["#33507e","#22385c","#14233d","#0a1424"]},
+  swamp:{sky:["#0b150e","#46552a"],glow:"#d8e58a",l:["#2b3a1f","#1e2a15","#121b0c","#080f06"]},
+  valley:{sky:["#14301f","#8cc46c"],glow:"#fff1b0",l:["#3f8048","#2b6234","#1a4423","#0c2614"]},
+  frozen:{sky:["#0e1a2a","#8bb2cc"],glow:"#eef9ff",l:["#6f8ea6","#46647d","#26394a","#111d28"]},
+  waste:{sky:["#160806","#8c3518"],glow:"#ffb36b",l:["#4a1f12","#32150c","#1d0c07","#0d0503"]},
+  night:{sky:["#020604","#122a1d"],glow:"#34d399",l:["#143021","#0c2015","#07140d","#030805"]},
+  gold:{sky:["#120c03","#7a5a16"],glow:"#ffe39a",l:["#4a3812","#31250b","#1d1607","#0d0a03"]}
+};
+let uid = 0;
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const DRAGON = "M0 22c10-6 22-8 34-4l10-16 4 14 18-16-2 20c8 1 16 5 22 9l10 1-9 4c-6 0-12-1-17-3l-6 8-4-7c-8 3-18 3-27 0-11 3-23 0-33-10z";
+function scene(key, seed, o = {}) {
+  const p = PAL[key] || PAL.forest, r = rng(seed), id = "s" + (++uid), W = 800, H = 450;
+  const hz = o.hz ?? 0.55;
+  let s = `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+  <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[0]}"/><stop offset="1" stop-color="${p.sky[1]}"/></linearGradient>
+  <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${p.glow}" stop-opacity=".9"/><stop offset=".25" stop-color="${p.glow}" stop-opacity=".35"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.glow}" stop-opacity="0"/><stop offset="1" stop-color="${p.glow}" stop-opacity=".18"/></linearGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#${id}k)"/>`;
+  for (let i = 0; i < 40; i++) s += `<circle cx="${(r()*W).toFixed(0)}" cy="${(r()*H*hz*.8).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.5+.1).toFixed(2)}"/>`;
+  const gx = 200 + r()*400, gy = H*hz - 30;
+  s += `<circle cx="${gx}" cy="${gy}" r="260" fill="url(#${id}g)"/><circle cx="${gx}" cy="${gy}" r="${18+r()*14}" fill="${p.glow}" opacity=".85"/>`;
+  const nd = o.dragons || 0;
+  for (let i = 0; i < nd; i++) {
+    const sc = (i === 0 ? 1.4 : .6 + r()*.5) * (o.big ? 1.8 : 1), x = 120 + r()*520, y = 50 + r()*(H*hz - 140), fl = r() > .5 ? -1 : 1;
+    s += `<path d="${DRAGON}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${(sc*fl).toFixed(2)} ${sc.toFixed(2)})" fill="${p.l[3]}" opacity="${i===0?.95:.7}"/>`;
+  }
+  p.l.forEach((c, li) => {
+    const base = H*hz + li*H*.11, amp = (o.round ? 50 : 110) - li*18, n = o.round ? 5 : 9 + li*2;
+    let d = `M0 ${H}L0 ${base.toFixed(0)}`;
+    for (let i = 0; i <= n; i++) {
+      const x = i/n*W, y = base - r()*amp;
+      d += o.round ? `Q${(x - W/n/2).toFixed(0)} ${(y - 30).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)}` : `L${x.toFixed(0)} ${y.toFixed(0)}`;
+    }
+    s += `<path d="${d}L${W} ${H}Z" fill="${c}"/>`;
+    if (li === 1) s += `<rect y="${(base-60).toFixed(0)}" width="${W}" height="140" fill="url(#${id}f)"/>`;
+    if (li >= 2 && key !== "waste" && key !== "frozen") {
+      const cnt = 14 + li*6;
+      for (let t = 0; t < cnt; t++) {
+        const x = r()*W, y = base - r()*30 + 10, h = (24 + r()*44) * (li === 3 ? 1.6 : 1);
+        s += o.round || key === "valley"
+          ? `<circle cx="${x.toFixed(0)}" cy="${(y-h*.5).toFixed(0)}" r="${(h*.32).toFixed(0)}" fill="${c}"/><rect x="${(x-2).toFixed(0)}" y="${(y-h*.3).toFixed(0)}" width="4" height="${(h*.4).toFixed(0)}" fill="${c}"/>`
+          : `<path d="M${x.toFixed(0)} ${(y-h).toFixed(0)}L${(x-h*.22).toFixed(0)} ${y.toFixed(0)}L${(x+h*.22).toFixed(0)} ${y.toFixed(0)}Z" fill="${c}"/>`;
+      }
+    }
+    if (li === 2 && (o.crystals || key === "crystal")) for (let t = 0; t < 10; t++) {
+      const x = r()*W, y = base + 10, h = 20 + r()*40;
+      s += `<path d="M${x.toFixed(0)} ${(y-h).toFixed(0)}l${(h*.18).toFixed(0)} ${h.toFixed(0)}h${(-h*.36).toFixed(0)}z" fill="${p.glow}" opacity=".75"/>`;
+    }
+  });
+  const nf = key === "waste" ? 30 : 26;
+  for (let i = 0; i < nf; i++) s += `<circle cx="${(r()*W).toFixed(0)}" cy="${(H*.45 + r()*H*.55).toFixed(0)}" r="${(r()*2+.8).toFixed(1)}" fill="${key==="waste"?"#ffb36b":key==="frozen"?"#fff":p.glow}" opacity="${(r()*.7+.2).toFixed(2)}"/>`;
+  return s + `</svg>`;
+}
+const media = (it, o) => it.image ? `<img src="${esc(it.image)}" alt="${esc(it.title||it.name)}" loading="lazy" style="object-position:${esc(it.pos||"50% 50%")}">` : scene(it.scene, it.seed, o);
+
+/* ---------- NAV ---------- */
+$("#links").innerHTML = siteConfig.nav.map(([l, id]) => `<li><a href="#${id}" data-id="${id}">${esc(l)}</a></li>`).join("");
+const nav = $("#nav"), burger = $("#burger");
+burger.addEventListener("click", () => { const o = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", o); });
+$("#links").addEventListener("click", e => { if (e.target.closest("a")) { nav.classList.remove("open"); burger.setAttribute("aria-expanded", false); } });
+const onScroll = () => nav.classList.toggle("solid", scrollY > 40);
+addEventListener("scroll", onScroll, {passive:true}); onScroll();
+const secObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) document.querySelectorAll(".links a").forEach(a => a.classList.toggle("on", a.dataset.id === e.target.id));
+}), {rootMargin:"-45% 0px -50% 0px"});
+siteConfig.nav.forEach(([, id]) => { const el = document.getElementById(id); el && secObs.observe(el); });
+
+/* ---------- HERO ---------- */
+$("#heroArt").innerHTML = siteConfig.heroImage ? `<img src="${esc(siteConfig.heroImage)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%">` : scene("forest", 2026, {dragons:3, hz:.6});
+$("#heroKicker").textContent = `${siteConfig.tagline} · v${download.modVersion}`;
+$("#heroMeta").innerHTML = [["box", "Minecraft " + download.mcVersion], ["layers", download.loaders.join(" · ")], ["paw-print", creatures.length + " creatures"], ["mountain", biomes.length + " biomes"]]
+  .map(([i, t]) => `<span>${ico(i)}${esc(t)}</span>`).join("");
+
+/* ---------- ABOUT ---------- */
+$("#pillars").innerHTML = pillars.map((p, i) => `<article class="pillar rv" style="transition-delay:${i*.12}s">
+  <div class="pic">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : scene(p.scene, p.seed, {dragons:p.dragons||0})}<div class="card" style="all:unset"><span class="emb" style="position:absolute;left:24px;bottom:-26px;translate:none;top:auto;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:#0b1810;border:1px solid rgba(212,175,55,.5);color:var(--gold);box-shadow:0 10px 30px -10px #000">${ico(p.icon)}</span></div></div>
+  <div class="body" style="padding-top:40px"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></div></article>`).join("");
+$("#stats").innerHTML = [[creatures.length, "New creatures"], [biomes.length, "Living biomes"], [bosses.length, "Legendary bosses"], [download.loaders.length, "Supported loaders"]]
+  .map(([n, l]) => `<div><b>${n}</b><span>${esc(l)}</span></div>`).join("");
+
+/* ---------- CREATURES ---------- */
+const TYPE = {Animal:{c:"#34d399",i:"rabbit"}, Hostile:{c:"#e2553a",i:"skull"}, Neutral:{c:"#d4af37",i:"shield"}, Magical:{c:"#9b8cff",i:"sparkles"}};
+const RAR = ["","Common","Uncommon","Rare","Epic","Legendary"];
+let cType = "All", cQuery = "";
+const cTypes = ["All", ...Object.keys(TYPE)];
+function renderCFilters() {
+  $("#cFilters").innerHTML = cTypes.map(t => {
+    const n = t === "All" ? creatures.length : creatures.filter(c => c.type === t).length;
+    return `<button class="chip ${t===cType?"on":""}" role="tab" aria-selected="${t===cType}" data-t="${t}">${t==="All"?"":ico(TYPE[t].i,'style="width:15px"')}${t}<span class="n">${n}</span></button>`;
+  }).join("");
+}
+function renderCreatures() {
+  const q = cQuery.trim().toLowerCase();
+  const list = creatures.filter(c => (cType === "All" || c.type === cType) && (!q || [c.name, c.habitat, c.desc, c.type].join(" ").toLowerCase().includes(q)));
+  $("#cGrid").innerHTML = list.length ? list.map((c, i) => {
+    const t = TYPE[c.type] || TYPE.Animal;
+    return `<article class="card" style="--acc:${t.c};animation-delay:${i*.06}s">
+      <div class="pic">${media({...c, title:c.name})}${c.image ? "" : `<span class="emb">${ico(c.icon)}</span>`}<span class="badge">${esc(c.type)}</span></div>
+      <div class="body"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p>
+      <div class="facts"><span>${ico("map-pin")}${esc(c.habitat)}</span><span title="${RAR[c.rarity]}"><span class="rar">${[1,2,3,4,5].map(n => `<i class="${n<=c.rarity?"f":""}"></i>`).join("")}</span>${RAR[c.rarity]}</span></div></div></article>`;
+  }).join("") : `<div class="empty">No creatures match “${esc(cQuery)}”. Try another name or habitat.</div>`;
+  icons();
+}
+$("#cFilters").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; cType = b.dataset.t; renderCFilters(); renderCreatures(); });
+$("#cSearch").addEventListener("input", e => { cQuery = e.target.value; renderCreatures(); });
+renderCFilters(); renderCreatures();
+
+/* ---------- BIOMES ---------- */
+let bIdx = 0;
+const DANGER = {Low:"#34d399", Medium:"#d4af37", High:"#ff9b5c", Extreme:"#e2553a"};
+function renderBiomes() {
+  $("#bTabs").innerHTML = biomes.map((b, i) => `<button class="btab ${i===bIdx?"on":""}" role="tab" aria-selected="${i===bIdx}" data-i="${i}">
+    <span class="sw" style="background:linear-gradient(135deg,${PAL[b.scene].sky[1]},${PAL[b.scene].l[2]})"></span><span><b>${esc(b.name)}</b><small>${esc(b.rarity)} · ${esc(b.danger)} danger</small></span></button>`).join("");
+  const b = biomes[bIdx];
+  $("#bPano").innerHTML = `<div class="scene">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}" style="width:100%;height:100%;object-fit:cover;object-position:${esc(b.pos||"50% 50%")}">` : scene(b.scene, b.seed, {dragons:b.dragons, crystals:b.crystals, round:b.round})}</div><div class="shade"></div>
+    <div class="info"><h3>${esc(b.name)}</h3>
+    <div class="climate"><span>${ico("thermometer")}${esc(b.temp)}</span><span>${ico("triangle-alert")}<b style="color:${DANGER[b.danger]||"inherit"}">${esc(b.danger)}</b>&nbsp;danger</span><span>${ico("compass")}${esc(b.rarity)}</span></div>
+    <p>${esc(b.desc)}</p>
+    <div class="tags">${b.creatures.map(c => `<span class="tag">${ico("paw-print")}${esc(c)}</span>`).join("")}</div></div>`;
+  icons();
+}
+$("#bTabs").addEventListener("click", e => { const b = e.target.closest(".btab"); if (!b) return; bIdx = +b.dataset.i; renderBiomes(); });
+$("#bTabs").addEventListener("keydown", e => {
+  if (!["ArrowDown","ArrowUp","ArrowLeft","ArrowRight"].includes(e.key)) return;
+  e.preventDefault(); bIdx = (bIdx + (e.key==="ArrowDown"||e.key==="ArrowRight" ? 1 : -1) + biomes.length) % biomes.length;
+  renderBiomes(); $("#bTabs .btab.on").focus();
+});
+renderBiomes();
+
+/* ---------- BOSSES ---------- */
+let bossIdx = 0;
+function renderBoss() {
+  const b = bosses[bossIdx], sec = $("#bosses");
+  sec.style.setProperty("--acc", b.color);
+  $("#bossSel").innerHTML = bosses.map((x, i) => `<button class="bbtn ${i===bossIdx?"on":""}" role="tab" aria-selected="${i===bossIdx}" data-i="${i}" style="--c:${x.color}"><b>${esc(x.name)}</b><small>${esc(x.biome)}</small></button>`).join("");
+  const isDragon = /dragon|wyrm/i.test(b.name);
+  $("#bossView").innerHTML = `<div class="bossart">${b.image ? `<img src="${esc(b.image)}" alt="${esc(b.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : scene(b.scene, b.seed, {dragons:isDragon?1:0, big:true, hz:.66})}
+    ${!isDragon && !b.image ? `<div style="position:absolute;left:50%;top:42%;translate:-50% -50%;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--acc);box-shadow:0 0 80px var(--acc);background:rgba(4,9,6,.5);color:var(--acc)">${ico("tree-pine",'style="width:72px;height:72px"')}</div>` : ""}
+    <div class="ep">${esc(b.epithet)}</div></div>
+    <div class="bossinfo"><h3>${esc(b.name)}</h3><p class="lore">${esc(b.lore)}</p>
+    <div class="bstats"><div><small>Difficulty</small><div class="skulls">${[1,2,3,4,5].map(n => ico("skull", n<=b.difficulty?'class="f"':"")).join("")}</div></div>
+      <div><small>Biome</small><b>${esc(b.biome)}</b></div><div><small>Health</small><b>${esc(b.health)}</b></div></div>
+    <div class="abil">${b.abilities.map(([n, d]) => `<div>${ico("zap")}<span><b>${esc(n)}</b><span>${esc(d)}</span></span></div>`).join("")}</div>
+    <div class="power">Power rating <b>${b.power}/100</b> — ${esc(b.powerDesc)}<div class="bar"><i style="width:0" data-w="${b.power}"></i></div></div></div>`;
+  icons();
+  requestAnimationFrame(() => requestAnimationFrame(() => { const i = $("#bossView .bar i"); if (i) i.style.width = i.dataset.w + "%"; }));
+}
+$("#bossSel").addEventListener("click", e => { const b = e.target.closest(".bbtn"); if (!b) return; bossIdx = +b.dataset.i; renderBoss(); });
+renderBoss();
+
+/* ---------- GALLERY ---------- */
+const GT = {all:"All", screenshot:"Screenshots", creature:"Creatures", biome:"Biomes"};
+let gType = "all", gList = gallery, mIdx = 0;
+function renderGallery() {
+  $("#gFilters").innerHTML = Object.entries(GT).map(([k, l]) => `<button class="chip ${k===gType?"on":""}" role="tab" aria-selected="${k===gType}" data-t="${k}">${esc(l)}<span class="n">${k==="all"?gallery.length:gallery.filter(g=>g.type===k).length}</span></button>`).join("");
+  gList = gallery.filter(g => gType === "all" || g.type === gType);
+  $("#gGrid").innerHTML = gList.map((g, i) => `<button class="gitem ${g.size||""}" data-i="${i}" style="animation-delay:${i*.05}s" aria-label="Open ${esc(g.title)}">
+    ${media(g, {dragons:g.dragons||0})}<span class="typ">${esc(GT[g.type]||g.type)}</span>
+    <span class="cap"><b>${esc(g.title)}</b><small>${esc(g.desc)}</small></span></button>`).join("");
+  icons();
+}
+const modal = $("#modal"); let lastFocus = null;
+function openModal(i) {
+  mIdx = i; const g = gList[i], mm = $("#mMedia");
+  mm.innerHTML = media(g, {dragons:g.dragons||0});
+  $("#mTitle").textContent = g.title; $("#mDesc").textContent = g.desc;
+  lastFocus = document.activeElement; modal.classList.add("open"); document.body.style.overflow = "hidden"; icons(); $("#mClose").focus();
+}
+function closeModal() { modal.classList.remove("open"); $("#mMedia").innerHTML = ""; document.body.style.overflow = ""; lastFocus && lastFocus.focus(); }
+$("#gFilters").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; gType = b.dataset.t; renderGallery(); });
+$("#gGrid").addEventListener("click", e => { const b = e.target.closest(".gitem"); if (b) openModal(+b.dataset.i); });
+$("#mClose").addEventListener("click", closeModal);
+$("#mPrev").addEventListener("click", () => openModal((mIdx - 1 + gList.length) % gList.length));
+$("#mNext").addEventListener("click", () => openModal((mIdx + 1) % gList.length));
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+addEventListener("keydown", e => {
+  if (!modal.classList.contains("open")) return;
+  if (e.key === "Escape") closeModal();
+  if (e.key === "ArrowRight") openModal((mIdx + 1) % gList.length);
+  if (e.key === "ArrowLeft") openModal((mIdx - 1 + gList.length) % gList.length);
+});
+renderGallery();
+
+/* ---------- DOWNLOAD ---------- */
+const TT = {new:"NEW", fix:"FIX", change:"CHANGE"};
+$("#altar").innerHTML = `<div class="top"><div>
+    <div class="ver">SproutCraft ${esc(download.modVersion)}<small>${esc(download.channel)}</small></div>
+    <div class="loaders">${download.loaders.map(l => `<span class="tag">${ico("check")}${esc(l)}</span>`).join("")}</div></div>
+    <a class="btn goldb dlbtn" id="dlBtn" href="${download.jarUrl ? esc(download.jarUrl) : "#download"}" ${download.jarUrl ? "" : 'aria-disabled="true"'}><span style="display:inline-flex;gap:10px;align-items:center">${ico("download")}DOWNLOAD .JAR</span><small>${esc(download.fileName)}</small></a></div>
+  <div class="specs">${[["package","Mod version",download.modVersion],["box","Minecraft",download.mcVersion],["hard-drive","File size",download.fileSize],["calendar","Updated",download.updated]]
+    .map(([i,l,v]) => `<div><small>${ico(i)}${l}</small><b>${esc(v)}</b></div>`).join("")}</div>
+  <div class="dcols"><div><h4>${ico("scroll-text")}Changelog</h4><ul class="clog">${download.changelog.map(([t, x]) => `<li><span class="t ${t}">${TT[t]||t}</span><span>${esc(x)}</span></li>`).join("")}</ul></div>
+    <div><h4>${ico("list-checks")}Installation requirements</h4><ol class="req">${download.requirements.map(r => `<li>${esc(r)}</li>`).join("")}</ol></div></div>
+  <details class="prev"><summary>Previous versions (${download.previous.length})${ico("chevron-down")}</summary>
+    <table class="vtable stack"><thead><tr><th>Version</th><th>Minecraft</th><th>Released</th><th>File</th></tr></thead><tbody>
+    ${download.previous.map(v => `<tr><td data-l="Version"><b>${esc(v.version)}</b></td><td data-l="Minecraft">${esc(v.mc)}</td><td data-l="Released">${esc(v.date)}</td><td data-l="File">${v.url ? `<a href="${esc(v.url)}">Download .jar</a>` : `<span style="color:var(--muted)">Link not set</span>`}</td></tr>`).join("")}
+    </tbody></table></details>`;
+const toast = $("#toast"); let tt;
+const showToast = m => { $("#toastT").textContent = m; toast.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove("show"), 4200); };
+$("#dlBtn").addEventListener("click", e => { if (!download.jarUrl) { e.preventDefault(); showToast("The .jar download link hasn't been set yet. Paste it in download.jarUrl."); } });
+
+/* ---------- FOOTER ---------- */
+const S = siteConfig.social, SI = {discord:"message-circle", youtube:"youtube", github:"github"}, SN = {discord:"Discord", youtube:"YouTube", github:"GitHub"};
+$("#fDesc").textContent = siteConfig.description;
+$("#fNav").innerHTML = siteConfig.nav.map(([l, id]) => `<li><a href="#${id}">${esc(l)}</a></li>`).join("");
+$("#fCom").innerHTML = Object.keys(SN).filter(k => S[k]).map(k => `<li><a href="${esc(S[k])}" target="_blank" rel="noopener">${ico(SI[k])}${SN[k]}</a></li>`).join("");
+$("#social").innerHTML = Object.keys(SN).filter(k => S[k]).map(k => `<a class="icob" href="${esc(S[k])}" target="_blank" rel="noopener" aria-label="${SN[k]}">${ico(SI[k])}</a>`).join("");
+$("#copy").textContent = siteConfig.copyright; $("#credits").textContent = siteConfig.credits;
+
+/* ---------- REVEAL ON SCROLL ---------- */
+const rvObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); rvObs.unobserve(e.target); } }), {threshold:.12});
+document.querySelectorAll(".rv").forEach(el => rvObs.observe(el));
+
+/* ---------- FIREFLIES / SPORES ---------- */
+const cv = $("#fx"), cx = cv.getContext("2d"); let parts = [], W = 0, H = 0;
+const resize = () => { const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W*d; cv.height = H*d; cx.setTransform(d,0,0,d,0,0);
+  const n = Math.round(Math.min(70, W*H/22000)); parts = Array.from({length:n}, () => ({x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.8+.6, vx:(Math.random()-.5)*.25, vy:-Math.random()*.3-.05, p:Math.random()*6.28, gold:Math.random() < .2})); };
+resize(); addEventListener("resize", resize);
+function tick() {
+  cx.clearRect(0, 0, W, H);
+  for (const q of parts) {
+    q.x += q.vx + Math.sin(q.p)*.15; q.y += q.vy; q.p += .02;
+    if (q.y < -10) { q.y = H + 10; q.x = Math.random()*W; } if (q.x < -10) q.x = W + 10; if (q.x > W + 10) q.x = -10;
+    const a = .35 + Math.sin(q.p*2)*.3, c = q.gold ? "212,175,55" : "52,211,153";
+    cx.beginPath(); cx.fillStyle = `rgba(${c},${Math.max(a,.05)})`; cx.shadowColor = `rgba(${c},.9)`; cx.shadowBlur = 10; cx.arc(q.x, q.y, q.r, 0, 6.29); cx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+if (!reduce) tick();
+
+icons();
+}
+</script>
 </body>
 </html>
